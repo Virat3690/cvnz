@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NZ CV Builder — Format Your CV for New Zealand Jobs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/downloadjs@1.4.7/download.min.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+  :root {
+    --ink: #1a1a18;
+    --ink2: #4a4a46;
+    --ink3: #9a9a94;
+    --paper: #faf9f6;
+    --paper2: #f2f0eb;
+    --paper3: #e8e5de;
+    --accent: #2d5a3d;
+    --accent2: #4a8c60;
+    --accent-light: #e8f2ec;
+    --warn: #c84b1a;
+    --radius: 10px;
+    --shadow: 0 2px 16px rgba(26,26,24,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--ink);
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo { color: #fff; font-family: 'DM Serif Display', serif; font-size: 20px; letter-spacing: -0.3px; }
+  .nav-logo span { color: var(--accent2); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-badge { background: var(--accent); color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.03em; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-outline {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-outline:hover { border-color: #fff; }
+
+  /* HERO */
+  .hero {
+    background: var(--ink);
+    color: #fff;
+    padding: 3rem 2rem 2.5rem;
+    text-align: center;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .hero h1 em { color: var(--accent2); font-style: normal; }
+  .hero p { color: rgba(255,255,255,0.6); font-size: 15px; max-width: 520px; margin: 0 auto 1.5rem; line-height: 1.6; }
+  .hero-pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); font-size: 12px; padding: 4px 12px; border-radius: 20px; }
+
+  /* MAIN LAYOUT */
+  .main { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 1280px; margin: 0 auto; min-height: calc(100vh - 56px - 220px); }
+
+  /* FORM PANEL */
+  .form-panel { border-right: 1px solid var(--paper3); padding: 2rem; overflow-y: auto; }
+
+  .section-tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .stab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--paper3);
+    background: transparent;
+    color: var(--ink2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .stab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .stab.done { border-color: var(--accent); color: var(--accent); }
+  .stab.done.active { background: var(--accent); color: #fff; }
+
+  .form-section { display: none; }
+  .form-section.active { display: block; }
+
+  .section-heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .section-sub { font-size: 13px; color: var(--ink3); margin-bottom: 1.5rem; line-height: 1.5; }
+  .nz-tip {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+  .nz-tip strong { font-weight: 500; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .field-row.single { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 12px; color: var(--ink2); font-weight: 500; letter-spacing: 0.02em; }
+  .field input, .field textarea, .field select {
+    border: 1px solid var(--paper3);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: #fff;
+    color: var(--ink);
+    transition: border 0.15s;
+    width: 100%;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .entry-card {
+    border: 1px solid var(--paper3);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: #fff;
+    position: relative;
+  }
+  .entry-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .entry-card-title { font-size: 13px; font-weight: 500; color: var(--ink2); }
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--ink3);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .remove-btn:hover { color: var(--warn); }
+
+  .add-btn {
+    width: 100%;
+    padding: 9px;
+    border: 1px dashed var(--paper3);
+    background: transparent;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--ink3);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    margin-top: 4px;
+  }
+  .add-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .nav-btns { display: flex; gap: 8px; margin-top: 1.5rem; justify-content: space-between; padding-top: 1.5rem; border-top: 1px solid var(--paper3); }
+  .btn-back {
+    background: transparent;
+    border: 1px solid var(--paper3);
+    color: var(--ink2);
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* AI REWRITE */
+  .ai-box {
+    background: var(--paper2);
+    border: 1px solid var(--paper3);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .ai-box h4 { font-size: 13px; font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .ai-box h4::before { content: '✦'; color: var(--accent); font-size: 11px; }
+  .ai-box p { font-size: 12px; color: var(--ink3); margin-bottom: 10px; line-height: 1.5; }
+  .ai-rewrite-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .ai-rewrite-btn:hover { background: var(--accent2); }
+  .ai-rewrite-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* PREVIEW PANEL */
+  .preview-panel { padding: 2rem; background: var(--paper2); position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto; }
+  .preview-label { font-size: 11px; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1rem; }
+
+  /* CV DOCUMENT */
+  .cv-doc {
+    background: #fff;
+    box-shadow: var(--shadow);
+    border-radius: 4px;
+    padding: 2.5rem 2.2rem;
+    max-width: 560px;
+    margin: 0 auto;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #1a1a18;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .cv-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: #1a1a18;
+    margin-bottom: 2px;
+    line-height: 1.2;
+  }
+  .cv-title { font-size: 13px; color: #4a4a46; margin-bottom: 10px; font-weight: 400; }
+  .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 11px;
+    color: #4a4a46;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #1a1a18;
+    margin-bottom: 14px;
+  }
+  .cv-contact span { display: flex; align-items: center; gap: 4px; }
+
+  .cv-section { margin-bottom: 16px; }
+  .cv-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #2d5a3d;
+    font-weight: 500;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #e8e5de;
+  }
+  .cv-summary { font-size: 12px; color: #1a1a18; line-height: 1.6; }
+
+  .cv-entry { margin-bottom: 12px; }
+  .cv-entry-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+  .cv-entry-title { font-size: 13px; font-weight: 500; color: #1a1a18; }
+  .cv-entry-date { font-size: 11px; color: #9a9a94; white-space: nowrap; margin-left: 8px; }
+  .cv-entry-org { font-size: 12px; color: #4a4a46; margin-bottom: 3px; }
+  .cv-entry-bullets { list-style: none; padding: 0; }
+  .cv-entry-bullets li { font-size: 11.5px; color: #1a1a18; padding-left: 12px; position: relative; margin-bottom: 2px; line-height: 1.5; }
+  .cv-entry-bullets li::before { content: '–'; position: absolute; left: 0; color: #9a9a94; }
+
+  .cv-skills-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cv-skill { background: #f2f0eb; font-size: 11px; padding: 3px 9px; border-radius: 3px; color: #4a4a46; }
+
+  .cv-edu-entry { margin-bottom: 10px; }
+  .cv-edu-header { display: flex; justify-content: space-between; align-items: baseline; }
+  .cv-edu-degree { font-size: 12px; font-weight: 500; }
+  .cv-edu-school { font-size: 11.5px; color: #4a4a46; }
+  .cv-edu-year { font-size: 11px; color: #9a9a94; }
+
+  .cv-footer { margin-top: 16px; padding-top: 10px; border-top: 1px solid #e8e5de; font-size: 10.5px; color: #9a9a94; text-align: center; }
+
+  /* DOWNLOAD BAR */
+  .download-bar {
+    background: var(--ink);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .download-bar p { color: rgba(255,255,255,0.7); font-size: 13px; }
+  .download-bar strong { color: #fff; }
+  .download-options { display: flex; gap: 8px; }
+  .btn-download {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-download:hover { background: var(--accent2); }
+  .btn-download.watermark {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    font-size: 13px;
+    padding: 9px 18px;
+  }
+
+  /* LOADING */
+  .loading-dots { display: inline-flex; gap: 4px; margin-left: 6px; }
+  .ld { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: ldpulse 1.1s ease-in-out infinite; }
+  .ld:nth-child(2) { animation-delay: 0.18s; }
+  .ld:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes ldpulse { 0%,80%,100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+    .preview-panel { display: none; }
+    .hero h1 { font-size: 26px; }
+  }
+
+  .progress-bar { height: 2px; background: var(--paper3); margin-bottom: 1.5rem; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+  .step-indicator { font-size: 12px; color: var(--ink3); margin-bottom: 1rem; }
+  .step-indicator strong { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">CV<span>NZ</span></div>
+  <div class="nav-right">
+    <span class="nav-badge">NZ Format</span>
+    <button class="btn-outline" onclick="scrollToDownload()">Download CV</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Your CV, <em>NZ ready.</em></h1>
+  <p>Built for migrants, international students, and newcomers. Get the right format for New Zealand employers — no photo, no age, no fluff.</p>
+  <div class="hero-pills">
+    <span class="pill">NZ employer format</span>
+    <span class="pill">AI-powered rewrite</span>
+    <span class="pill">PDF download</span>
+    <span class="pill">Free to start</span>
+  </div>
+</div>
+
+<div class="main">
+  <!-- FORM PANEL -->
+  <div class="form-panel">
+
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width:20%"></div></div>
+    <div class="step-indicator">Step <strong id="step-num">1</strong> of 5</div>
+
+    <div class="section-tabs">
+      <button class="stab active" onclick="goSection(0)" id="tab0">Personal</button>
+      <button class="stab" onclick="goSection(1)" id="tab1">Summary</button>
+      <button class="stab" onclick="goSection(2)" id="tab2">Experience</button>
+      <button class="stab" onclick="goSection(3)" id="tab3">Education</button>
+      <button class="stab" onclick="goSection(4)" id="tab4">Skills</button>
+    </div>
+
+    <!-- SECTION 0: PERSONAL -->
+    <div class="form-section active" id="sec0">
+      <h2 class="section-heading">Personal details</h2>
+      <p class="section-sub">Basic contact info. NZ CVs don't include photo, age, marital status, or nationality.</p>
+      <div class="nz-tip"><strong>NZ tip:</strong> Include your NZ phone number and LinkedIn. Email should be professional — not nicknames or numbers.</div>
+
+      <div class="field-row">
+        <div class="field"><label>First name</label><input type="text" id="fname" placeholder="Priya" oninput="updatePreview()"/></div>
+        <div class="field"><label>Last name</label><input type="text" id="lname" placeholder="Sharma" oninput="updatePreview()"/></div>
+      </div>
+      <div class="field"><label>Professional title</label><input type="text" id="jobtitle" placeholder="e.g. Data Analyst | Marketing Graduate" oninput="updatePreview()"/></div>
+      <div class="field-row">
+        <div class="field"><label>Email</label><input type="email" id="email" placeholder="priya.sharma@gmail.com" oninput="updatePreview()"/></div>
+        <div class="field"><label>Phone (NZ)</label><input type="text" id="phone" placeholder="+64 21 123 4567" oninput="updatePreview()"/></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Location</label><input type="text" id="location" placeholder="Auckland, New Zealand" oninput="updatePreview()"/></div>
+        <div class="field"><label>LinkedIn (optional)</label><input type="text" id="linkedin" placeholder="linkedin.com/in/priyasharma" oninput="updatePreview()"/></div>
+      </div>
+      <div class="field"><label>Work rights in NZ</label>
+        <select id="workrights" onchange="updatePreview()">
+          <option value="">Select...</option>
+          <option>NZ Citizen / Permanent Resident</option>
+          <option>Open Work Visa</option>
+          <option>Student Visa (part-time work authorised)</option>
+          <option>Graduate Visa</option>
+          <option>Employer-sponsored visa required</option>
+        </select>
+      </div>
+      <div class="nav-btns"><div></div><button class="btn-primary" onclick="goSection(1)">Next: Summary →</button></div>
+    </div>
+
+    <!-- SECTION 1: SUMMARY -->
+    <div class="form-section" id="sec1">
+      <h2 class="section-heading">Professional summary</h2>
+      <p class="section-sub">3–4 sentences. Who you are, what you offer, what you're looking for. NZ employers read this first.</p>
+      <div class="nz-tip"><strong>NZ tip:</strong> Be direct. "Results-driven" and "passionate" are overused. Mention your NZ study or work experience if you have it.</div>
+
+      <div class="field">
+        <label>Your summary (paste your existing one or write from scratch)</label>
+        <textarea id="summary" rows="5" placeholder="e.g. Business analytics graduate with 2 years of experience in digital marketing and data analysis. Currently completing a Master of Business Informatics at Yoobee Colleges Auckland. Seeking part-time or graduate roles in analytics or marketing." oninput="updatePreview()"></textarea>
+      </div>
+
+      <div class="ai-box">
+        <h4>AI rewrite for NZ employers</h4>
+        <p>Paste your summary above then click rewrite — AI will rephrase it in clear, direct NZ professional tone. Removes filler, adds impact.</p>
+        <button class="ai-rewrite-btn" id="rewrite-summary-btn" onclick="aiRewriteSummary()">Rewrite with AI</button>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-back" onclick="goSection(0)">← Back</button>
+        <button class="btn-primary" onclick="goSection(2)">Next: Experience →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 2: EXPERIENCE -->
+    <div class="form-section" id="sec2">
+      <h2 class="section-heading">Work experience</h2>
+      <p class="section-sub">Most recent first. Use bullet points — NZ employers prefer action-verb bullets over paragraphs.</p>
+      <div class="nz-tip"><strong>NZ tip:</strong> Start each bullet with a verb: "Managed," "Built," "Increased." Include numbers where possible — "Grew Instagram following by 40%."</div>
+
+      <div id="exp-entries"></div>
+      <button class="add-btn" onclick="addExp()">+ Add work experience</button>
+
+      <div class="nav-btns">
+        <button class="btn-back" onclick="goSection(1)">← Back</button>
+        <button class="btn-primary" onclick="goSection(3)">Next: Education →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 3: EDUCATION -->
+    <div class="form-section" id="sec3">
+      <h2 class="section-heading">Education</h2>
+      <p class="section-sub">Most recent first. Include your NZ qualification if you have one — it builds local credibility.</p>
+      <div class="nz-tip"><strong>NZ tip:</strong> Overseas degrees are respected but adding your NZ study shows you're settling here. NZQA equivalency helps for offshore degrees.</div>
+
+      <div id="edu-entries"></div>
+      <button class="add-btn" onclick="addEdu()">+ Add education</button>
+
+      <div class="nav-btns">
+        <button class="btn-back" onclick="goSection(2)">← Back</button>
+        <button class="btn-primary" onclick="goSection(4)">Next: Skills →</button>
+      </div>
+    </div>
+
+    <!-- SECTION 4: SKILLS -->
+    <div class="form-section" id="sec4">
+      <h2 class="section-heading">Skills</h2>
+      <p class="section-sub">Technical tools, software, languages. Keep it relevant. NZ employers scan for specific tools.</p>
+      <div class="nz-tip"><strong>NZ tip:</strong> List specific tools — "Power BI, SQL, Excel" beats "Microsoft Office." Include language skills — bilingual candidates are valued.</div>
+
+      <div class="field">
+        <label>Skills (comma separated)</label>
+        <input type="text" id="skills-input" placeholder="Python, SQL, Power BI, Excel, Google Analytics, Hindi, Gujarati" oninput="updatePreview()"/>
+      </div>
+
+      <div class="field">
+        <label>Additional info (optional)</label>
+        <textarea id="additional" rows="3" placeholder="e.g. Available immediately. Full NZ driver's licence. References available on request." oninput="updatePreview()"></textarea>
+      </div>
+
+      <div class="nav-btns">
+        <button class="btn-back" onclick="goSection(3)">← Back</button>
+        <button class="btn-primary" onclick="scrollToDownload()">Preview & Download ↓</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PREVIEW PANEL -->
+  <div class="preview-panel">
+    <div class="preview-label">Live preview — NZ format</div>
+    <div class="cv-doc" id="cv-preview">
+      <div id="cv-header">
+        <div class="cv-name" id="prev-name">Your Name</div>
+        <div class="cv-title" id="prev-title"></div>
+        <div class="cv-contact" id="prev-contact"></div>
+      </div>
+
+      <div class="cv-section" id="prev-summary-sec" style="display:none">
+        <div class="cv-section-title">Profile</div>
+        <div class="cv-summary" id="prev-summary"></div>
+      </div>
+
+      <div class="cv-section" id="prev-exp-sec" style="display:none">
+        <div class="cv-section-title">Work experience</div>
+        <div id="prev-exp"></div>
+      </div>
+
+      <div class="cv-section" id="prev-edu-sec" style="display:none">
+        <div class="cv-section-title">Education</div>
+        <div id="prev-edu"></div>
+      </div>
+
+      <div class="cv-section" id="prev-skills-sec" style="display:none">
+        <div class="cv-section-title">Skills</div>
+        <div class="cv-skills-grid" id="prev-skills"></div>
+      </div>
+
+      <div class="cv-section" id="prev-additional-sec" style="display:none">
+        <div class="cv-section-title">Additional information</div>
+        <div class="cv-summary" id="prev-additional"></div>
+      </div>
+
+      <div class="cv-footer">References available on request</div>
+    </div>
+  </div>
+</div>
+
+<!-- DOWNLOAD BAR -->
+<div class="download-bar" id="download-bar">
+  <div>
+    <p><strong>Your CV is ready.</strong></p>
+    <p>NZ-formatted, clean, employer-ready PDF.</p>
+  </div>
+  <div class="download-options">
+    <button class="btn-download watermark" onclick="generatePDF(true)">Free — with watermark</button>
+    <button class="btn-download" onclick="openPayModal()">Clean PDF — $9 NZD</button>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div id="pay-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:12px;padding:2rem;max-width:420px;width:90%;position:relative;">
+    <button onclick="closePayModal()" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:#9a9a94;">x</button>
+    <div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:6px;">Get your clean CV</div>
+    <p style="font-size:13px;color:#4a4a46;margin-bottom:1.25rem;line-height:1.5;">One-time payment. No subscription. Instant PDF download, watermark-free, NZ formatted.</p>
+    <div style="background:#f2f0eb;border-radius:8px;padding:12px 16px;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:14px;font-weight:500;">NZ CV — Clean PDF</div>
+        <div style="font-size:12px;color:#4a4a46;">One-time download</div>
+      </div>
+      <div style="font-size:20px;font-weight:500;">$9 NZD</div>
+    </div>
+    <div id="stripe-card-element" style="border:1px solid #e8e5de;border-radius:6px;padding:12px;margin-bottom:1rem;min-height:44px;background:#fff;font-size:13px;color:#9a9a94;">
+      Card field loads after Stripe key added — see setup instructions below
+    </div>
+    <div id="stripe-error" style="color:#c84b1a;font-size:12px;margin-bottom:10px;display:none;"></div>
+    <button id="pay-btn" onclick="handlePayment()" style="width:100%;padding:12px;background:#2d5a3d;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;">Pay $9 NZD and Download</button>
+    <p style="font-size:11px;color:#9a9a94;text-align:center;margin-top:10px;">Secured by Stripe. Card data never touches our server.</p>
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #e8e5de;">
+      <div style="font-size:12px;color:#4a4a46;line-height:1.8;">What you get: clean PDF, no watermark, NZ employer format, instant download.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // STATE
+  const state = {
+    experiences: [],
+    education: [],
+    currentSection: 0
+  };
+
+  let expCount = 0;
+  let eduCount = 0;
+
+  // INIT — add one entry each
+  window.onload = () => {
+    addExp();
+    addEdu();
+    updatePreview();
+  };
+
+  // SECTION NAV
+  function goSection(idx) {
+    document.querySelectorAll('.form-section').forEach((s,i) => {
+      s.classList.toggle('active', i === idx);
+    });
+    document.querySelectorAll('.stab').forEach((t,i) => {
+      t.classList.toggle('active', i === idx);
+    });
+    state.currentSection = idx;
+    document.getElementById('step-num').textContent = idx + 1;
+    document.getElementById('progress').style.width = ((idx + 1) / 5 * 100) + '%';
+    updatePreview();
+  }
+
+  function scrollToDownload() {
+    document.getElementById('download-bar').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ADD EXPERIENCE
+  function addExp() {
+    const id = expCount++;
+    state.experiences.push({ id, title:'', org:'', start:'', end:'', bullets:'' });
+    renderExpEntries();
+  }
+
+  function removeExp(id) {
+    state.experiences = state.experiences.filter(e => e.id !== id);
+    renderExpEntries();
+    updatePreview();
+  }
+
+  function renderExpEntries() {
+    const container = document.getElementById('exp-entries');
+    container.innerHTML = '';
+    state.experiences.forEach((exp, idx) => {
+      const div = document.createElement('div');
+      div.className = 'entry-card';
+      div.innerHTML = `
+        <div class="entry-card-header">
+          <span class="entry-card-title">Experience ${idx + 1}</span>
+          <button class="remove-btn" onclick="removeExp(${exp.id})">×</button>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Job title</label><input type="text" value="${exp.title}" placeholder="Data Analyst" oninput="updateExp(${exp.id},'title',this.value)"/></div>
+          <div class="field"><label>Organisation</label><input type="text" value="${exp.org}" placeholder="Company Name, Auckland" oninput="updateExp(${exp.id},'org',this.value)"/></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Start</label><input type="text" value="${exp.start}" placeholder="Jan 2023" oninput="updateExp(${exp.id},'start',this.value)"/></div>
+          <div class="field"><label>End</label><input type="text" value="${exp.end}" placeholder="Present" oninput="updateExp(${exp.id},'end',this.value)"/></div>
+        </div>
+        <div class="field"><label>Key achievements (one per line, start with action verb)</label><textarea placeholder="Managed social media accounts across 3 platforms&#10;Increased engagement by 35% in 6 months&#10;Created weekly analytics reports for team of 5" oninput="updateExp(${exp.id},'bullets',this.value)">${exp.bullets}</textarea></div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function updateExp(id, field, val) {
+    const exp = state.experiences.find(e => e.id === id);
+    if (exp) { exp[field] = val; updatePreview(); }
+  }
+
+  // ADD EDUCATION
+  function addEdu() {
+    const id = eduCount++;
+    state.education.push({ id, degree:'', school:'', year:'', notes:'' });
+    renderEduEntries();
+  }
+
+  function removeEdu(id) {
+    state.education = state.education.filter(e => e.id !== id);
+    renderEduEntries();
+    updatePreview();
+  }
+
+  function renderEduEntries() {
+    const container = document.getElementById('edu-entries');
+    container.innerHTML = '';
+    state.education.forEach((edu, idx) => {
+      const div = document.createElement('div');
+      div.className = 'entry-card';
+      div.innerHTML = `
+        <div class="entry-card-header">
+          <span class="entry-card-title">Education ${idx + 1}</span>
+          <button class="remove-btn" onclick="removeEdu(${edu.id})">×</button>
+        </div>
+        <div class="field"><label>Qualification / Degree</label><input type="text" value="${edu.degree}" placeholder="Master of Business Informatics" oninput="updateEdu(${edu.id},'degree',this.value)"/></div>
+        <div class="field-row">
+          <div class="field"><label>Institution</label><input type="text" value="${edu.school}" placeholder="Yoobee Colleges, Auckland" oninput="updateEdu(${edu.id},'school',this.value)"/></div>
+          <div class="field"><label>Year / Expected</label><input type="text" value="${edu.year}" placeholder="2026" oninput="updateEdu(${edu.id},'year',this.value)"/></div>
+        </div>
+        <div class="field"><label>Notes (optional)</label><input type="text" value="${edu.notes}" placeholder="GPA, distinctions, relevant coursework" oninput="updateEdu(${edu.id},'notes',this.value)"/></div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function updateEdu(id, field, val) {
+    const edu = state.education.find(e => e.id === id);
+    if (edu) { edu[field] = val; updatePreview(); }
+  }
+
+  // LIVE PREVIEW UPDATE
+  function updatePreview() {
+    const fname = document.getElementById('fname').value;
+    const lname = document.getElementById('lname').value;
+    const title = document.getElementById('jobtitle').value;
+    const email = document.getElementById('email').value;
+    const phone = document.getElementById('phone').value;
+    const location = document.getElementById('location').value;
+    const linkedin = document.getElementById('linkedin').value;
+    const workrights = document.getElementById('workrights').value;
+    const summary = document.getElementById('summary').value;
+    const skillsRaw = document.getElementById('skills-input').value;
+    const additional = document.getElementById('additional').value;
+
+    const name = [fname, lname].filter(Boolean).join(' ') || 'Your Name';
+    document.getElementById('prev-name').textContent = name;
+    document.getElementById('prev-title').textContent = title;
+    document.getElementById('prev-title').style.display = title ? 'block' : 'none';
+
+    // Contact
+    const contactParts = [];
+    if (email) contactParts.push(`✉ ${email}`);
+    if (phone) contactParts.push(`✆ ${phone}`);
+    if (location) contactParts.push(`⌖ ${location}`);
+    if (linkedin) contactParts.push(`in ${linkedin}`);
+    if (workrights) contactParts.push(`✓ ${workrights}`);
+    document.getElementById('prev-contact').innerHTML = contactParts.map(p => `<span>${p}</span>`).join('');
+
+    // Summary
+    const sumSec = document.getElementById('prev-summary-sec');
+    if (summary) {
+      sumSec.style.display = 'block';
+      document.getElementById('prev-summary').textContent = summary;
+    } else { sumSec.style.display = 'none'; }
+
+    // Experience
+    const expSec = document.getElementById('prev-exp-sec');
+    const expContainer = document.getElementById('prev-exp');
+    const validExps = state.experiences.filter(e => e.title || e.org);
+    if (validExps.length) {
+      expSec.style.display = 'block';
+      expContainer.innerHTML = validExps.map(exp => {
+        const bullets = exp.bullets ? exp.bullets.split('\n').filter(Boolean) : [];
+        return `
+          <div class="cv-entry">
+            <div class="cv-entry-header">
+              <span class="cv-entry-title">${exp.title || ''}</span>
+              <span class="cv-entry-date">${[exp.start, exp.end].filter(Boolean).join(' – ')}</span>
+            </div>
+            <div class="cv-entry-org">${exp.org || ''}</div>
+            ${bullets.length ? `<ul class="cv-entry-bullets">${bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+          </div>
+        `;
+      }).join('');
+    } else { expSec.style.display = 'none'; }
+
+    // Education
+    const eduSec = document.getElementById('prev-edu-sec');
+    const eduContainer = document.getElementById('prev-edu');
+    const validEdus = state.education.filter(e => e.degree || e.school);
+    if (validEdus.length) {
+      eduSec.style.display = 'block';
+      eduContainer.innerHTML = validEdus.map(edu => `
+        <div class="cv-edu-entry">
+          <div class="cv-edu-header">
+            <span class="cv-edu-degree">${edu.degree || ''}</span>
+            <span class="cv-edu-year">${edu.year || ''}</span>
+          </div>
+          <div class="cv-edu-school">${edu.school || ''}${edu.notes ? ' — ' + edu.notes : ''}</div>
+        </div>
+      `).join('');
+    } else { eduSec.style.display = 'none'; }
+
+    // Skills
+    const skillsSec = document.getElementById('prev-skills-sec');
+    const skillsContainer = document.getElementById('prev-skills');
+    const skills = skillsRaw.split(',').map(s => s.trim()).filter(Boolean);
+    if (skills.length) {
+      skillsSec.style.display = 'block';
+      skillsContainer.innerHTML = skills.map(s => `<span class="cv-skill">${s}</span>`).join('');
+    } else { skillsSec.style.display = 'none'; }
+
+    // Additional
+    const addSec = document.getElementById('prev-additional-sec');
+    if (additional) {
+      addSec.style.display = 'block';
+      document.getElementById('prev-additional').textContent = additional;
+    } else { addSec.style.display = 'none'; }
+  }
+
+  // AI REWRITE
+  async function aiRewriteSummary() {
+    const summaryEl = document.getElementById('summary');
+    const text = summaryEl.value.trim();
+    if (!text) { alert('Write your summary first, then click rewrite.'); return; }
+
+    const btn = document.getElementById('rewrite-summary-btn');
+    btn.disabled = true;
+    btn.innerHTML = 'Rewriting<span class="loading-dots"><span class="ld"></span><span class="ld"></span><span class="ld"></span></span>';
+
+    const fname = document.getElementById('fname').value;
+    const jobtitle = document.getElementById('jobtitle').value;
+    const workrights = document.getElementById('workrights').value;
+
+    const prompt = `Rewrite this professional summary for a New Zealand CV. Make it direct, clear, and employer-friendly in NZ style. Remove filler words like "passionate", "results-driven", "hardworking". Use first-person implied (no "I"). Keep it 3-4 sentences, under 80 words. Don't add fake experience. Just rewrite what's given in a cleaner, stronger NZ tone.
+
+Person: ${fname || 'the candidate'}
+Title: ${jobtitle || ''}
+Work rights: ${workrights || ''}
+
+Original summary:
+${text}
+
+Return ONLY the rewritten summary. No explanation, no quotes, no preamble.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await res.json();
+      const rewritten = data.content?.[0]?.text?.trim();
+      if (rewritten) {
+        summaryEl.value = rewritten;
+        updatePreview();
+      }
+    } catch (e) {
+      alert('AI rewrite failed. Check connection and try again.');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Rewrite with AI';
+  }
+
+  // ── STRIPE SETUP ──────────────────────────────────────────
+  // Replace with your real Stripe publishable key from dashboard.stripe.com
+  const STRIPE_KEY = 'pk_test_REPLACE_WITH_YOUR_KEY';
+  let stripe = null;
+  let cardElement = null;
+
+  function initStripe() {
+    if (!STRIPE_KEY.includes('REPLACE') && typeof Stripe !== 'undefined') {
+      stripe = Stripe(STRIPE_KEY);
+      const elements = stripe.elements();
+      cardElement = elements.create('card', {
+        style: {
+          base: { fontSize: '14px', color: '#1a1a18', fontFamily: 'DM Sans, sans-serif',
+                  '::placeholder': { color: '#9a9a94' } }
+        }
+      });
+      cardElement.mount('#stripe-card-element');
+    }
+  }
+
+  function openPayModal() {
+    const overlay = document.getElementById('pay-overlay');
+    overlay.style.display = 'flex';
+    if (!stripe) initStripe();
+  }
+
+  function closePayModal() {
+    document.getElementById('pay-overlay').style.display = 'none';
+  }
+
+  async function handlePayment() {
+    // If Stripe not configured yet — demo mode, generate clean PDF directly
+    if (!stripe || !cardElement) {
+      closePayModal();
+      await generatePDF(false);
+      return;
+    }
+    const btn = document.getElementById('pay-btn');
+    btn.disabled = true;
+    btn.textContent = 'Processing...';
+    const errEl = document.getElementById('stripe-error');
+    errEl.style.display = 'none';
+
+    try {
+      // In production: call your backend to create PaymentIntent, get client_secret
+      // Then confirm with card:
+      // const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+      //   payment_method: { card: cardElement }
+      // });
+      // if (error) { errEl.textContent = error.message; errEl.style.display='block'; return; }
+      // if (paymentIntent.status === 'succeeded') { await generatePDF(false); closePayModal(); }
+
+      // DEMO: simulate success
+      await new Promise(r => setTimeout(r, 1500));
+      closePayModal();
+      await generatePDF(false);
+    } catch(e) {
+      errEl.textContent = 'Payment failed. Try again.';
+      errEl.style.display = 'block';
+    }
+    btn.disabled = false;
+    btn.textContent = 'Pay $9 NZD and Download';
+  }
+
+  // ── PDF GENERATION WITH pdf-lib ────────────────────────────
+  async function generatePDF(addWatermark) {
+    const btn = addWatermark
+      ? document.querySelector('.btn-download.watermark')
+      : document.getElementById('pay-btn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Generating PDF...'; }
+
+    try {
+      const { PDFDocument, rgb, StandardFonts } = PDFLib;
+      const pdfDoc = await PDFDocument.create();
+
+      // Fonts
+      const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+      const fontReg  = await pdfDoc.embedFont(StandardFonts.Helvetica);
+      const fontObl  = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
+
+      // Colours
+      const BLACK   = rgb(0.10, 0.10, 0.09);
+      const DARK    = rgb(0.29, 0.29, 0.27);
+      const MID     = rgb(0.60, 0.60, 0.58);
+      const GREEN   = rgb(0.18, 0.35, 0.24);
+      const RULE    = rgb(0.91, 0.90, 0.87);
+
+      const PAGE_W = 595, PAGE_H = 842;
+      const ML = 52, MR = PAGE_W - 52;
+      const CONTENT_W = MR - ML;
+
+      let page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+      let y = PAGE_H - 52;
+
+      // Helper: wrap text into lines
+      function wrapText(text, font, size, maxW) {
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (font.widthOfTextAtSize(test, size) > maxW && line) {
+            lines.push(line);
+            line = w;
+          } else { line = test; }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      // Helper: draw text, returns new y
+      function drawText(text, x, curY, font, size, color, maxW) {
+        if (!text) return curY;
+        if (maxW) {
+          const lines = wrapText(String(text), font, size, maxW);
+          for (const ln of lines) {
+            if (curY < 60) { page = pdfDoc.addPage([PAGE_W, PAGE_H]); curY = PAGE_H - 52; }
+            page.drawText(ln, { x, y: curY, font, size, color });
+            curY -= size * 1.55;
+          }
+          return curY;
+        }
+        page.drawText(String(text), { x, y: curY, font, size, color });
+        return curY - size * 1.55;
+      }
+
+      // Helper: section heading
+      function drawSection(title, curY) {
+        if (curY < 100) { page = pdfDoc.addPage([PAGE_W, PAGE_H]); curY = PAGE_H - 52; }
+        curY -= 6;
+        page.drawText(title.toUpperCase(), { x: ML, y: curY, font: fontBold, size: 8, color: GREEN });
+        curY -= 10;
+        page.drawLine({ start: { x: ML, y: curY }, end: { x: MR, y: curY }, thickness: 0.5, color: RULE });
+        curY -= 12;
+        return curY;
+      }
+
+      // ── NAME + TITLE
+      const fname = document.getElementById('fname').value;
+      const lname = document.getElementById('lname').value;
+      const name = [fname, lname].filter(Boolean).join(' ') || 'Your Name';
+      page.drawText(name, { x: ML, y, font: fontBold, size: 24, color: BLACK });
+      y -= 30;
+
+      const title = document.getElementById('jobtitle').value;
+      if (title) {
+        page.drawText(title, { x: ML, y, font: fontReg, size: 12, color: DARK });
+        y -= 18;
+      }
+
+      // ── CONTACT LINE
+      const email    = document.getElementById('email').value;
+      const phone    = document.getElementById('phone').value;
+      const location = document.getElementById('location').value;
+      const linkedin = document.getElementById('linkedin').value;
+      const rights   = document.getElementById('workrights').value;
+      const contacts = [email, phone, location, linkedin, rights].filter(Boolean);
+      if (contacts.length) {
+        const contactStr = contacts.join('  |  ');
+        page.drawText(contactStr, { x: ML, y, font: fontReg, size: 9, color: MID });
+        y -= 12;
+      }
+      y -= 6;
+      page.drawLine({ start: { x: ML, y }, end: { x: MR, y }, thickness: 1.2, color: BLACK });
+      y -= 16;
+
+      // ── PROFILE
+      const summary = document.getElementById('summary').value;
+      if (summary) {
+        y = drawSection('Profile', y);
+        y = drawText(summary, ML, y, fontReg, 10, BLACK, CONTENT_W);
+        y -= 6;
+      }
+
+      // ── EXPERIENCE
+      const validExps = state.experiences.filter(e => e.title || e.org);
+      if (validExps.length) {
+        y = drawSection('Work Experience', y);
+        for (const exp of validExps) {
+          if (y < 100) { page = pdfDoc.addPage([PAGE_W, PAGE_H]); y = PAGE_H - 52; }
+          // Title + date on same line
+          const dateStr = [exp.start, exp.end].filter(Boolean).join(' – ');
+          page.drawText(exp.title || '', { x: ML, y, font: fontBold, size: 11, color: BLACK });
+          if (dateStr) {
+            const dw = fontReg.widthOfTextAtSize(dateStr, 9);
+            page.drawText(dateStr, { x: MR - dw, y: y + 1, font: fontReg, size: 9, color: MID });
+          }
+          y -= 14;
+          if (exp.org) {
+            page.drawText(exp.org, { x: ML, y, font: fontObl, size: 10, color: DARK });
+            y -= 13;
+          }
+          if (exp.bullets) {
+            const bullets = exp.bullets.split('\n').filter(Boolean);
+            for (const b of bullets) {
+              if (y < 60) { page = pdfDoc.addPage([PAGE_W, PAGE_H]); y = PAGE_H - 52; }
+              page.drawText('–', { x: ML, y, font: fontReg, size: 10, color: MID });
+              y = drawText(b, ML + 12, y + 10 * 0.1, fontReg, 10, BLACK, CONTENT_W - 14);
+            }
+          }
+          y -= 6;
+        }
+      }
+
+      // ── EDUCATION
+      const validEdus = state.education.filter(e => e.degree || e.school);
+      if (validEdus.length) {
+        y = drawSection('Education', y);
+        for (const edu of validEdus) {
+          if (y < 80) { page = pdfDoc.addPage([PAGE_W, PAGE_H]); y = PAGE_H - 52; }
+          page.drawText(edu.degree || '', { x: ML, y, font: fontBold, size: 11, color: BLACK });
+          if (edu.year) {
+            const yw = fontReg.widthOfTextAtSize(edu.year, 9);
+            page.drawText(edu.year, { x: MR - yw, y: y + 1, font: fontReg, size: 9, color: MID });
+          }
+          y -= 14;
+          const schoolLine = [edu.school, edu.notes].filter(Boolean).join(' — ');
+          if (schoolLine) {
+            page.drawText(schoolLine, { x: ML, y, font: fontReg, size: 10, color: DARK });
+            y -= 14;
+          }
+          y -= 4;
+        }
+      }
+
+      // ── SKILLS
+      const skillsRaw = document.getElementById('skills-input').value;
+      const skills = skillsRaw.split(',').map(s => s.trim()).filter(Boolean);
+      if (skills.length) {
+        y = drawSection('Skills', y);
+        // Draw as flowing text
+        const skillStr = skills.join('   ·   ');
+        y = drawText(skillStr, ML, y, fontReg, 10, DARK, CONTENT_W);
+        y -= 6;
+      }
+
+      // ── ADDITIONAL
+      const additional = document.getElementById('additional').value;
+      if (additional) {
+        y = drawSection('Additional Information', y);
+        y = drawText(additional, ML, y, fontReg, 10, BLACK, CONTENT_W);
+        y -= 6;
+      }
+
+      // ── FOOTER on all pages
+      const pages = pdfDoc.getPages();
+      pages.forEach((pg, i) => {
+        const footerY = 28;
+        pg.drawText('References available on request', {
+          x: ML, y: footerY, font: fontReg, size: 8, color: MID
+        });
+        if (addWatermark) {
+          // Diagonal watermark
+          pg.drawText('CVNZ.CO.NZ — FREE VERSION', {
+            x: 130, y: PAGE_H / 2 - 20,
+            font: fontBold, size: 36,
+            color: rgb(0.85, 0.85, 0.83),
+            rotate: { type: 'degrees', angle: 35 }
+          });
+        }
+        if (pages.length > 1) {
+          const pgNum = `Page ${i + 1} of ${pages.length}`;
+          const pw = fontReg.widthOfTextAtSize(pgNum, 8);
+          pg.drawText(pgNum, { x: MR - pw, y: footerY, font: fontReg, size: 8, color: MID });
+        }
+      });
+
+      // Save + download
+      const pdfBytes = await pdfDoc.save();
+      const fname2 = document.getElementById('fname').value || 'CV';
+      const lname2 = document.getElementById('lname').value || '';
+      const filename = `${fname2}${lname2 ? '_' + lname2 : ''}_NZ_CV.pdf`;
+      download(pdfBytes, filename, 'application/pdf');
+
+    } catch(err) {
+      alert('PDF generation failed: ' + err.message);
+      console.error(err);
+    }
+
+    if (btn) { btn.disabled = false; btn.textContent = addWatermark ? 'Free — with watermark' : 'Pay $9 NZD and Download'; }
+  }
+</script>
+
+</body>
+</html>
